@@ -1,4 +1,5 @@
 package attack;
+
 import battle.PlayerAction;
 
 public interface AttackInterface {
@@ -13,7 +14,7 @@ public interface AttackInterface {
     PlayerAction extraDamage();// functional method & lambda override
 
     private PlayerAction baseDamage() { // private interface method
-        return new PlayerAction(5, "attack", "Deals 5 damage");
+        return new PlayerAction(5, "attack", "Base damage 5");
 
     }
 }

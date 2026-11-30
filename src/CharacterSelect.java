@@ -23,10 +23,15 @@ import javax.swing.JButton;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Image;//scale code
+import java.awt.Point;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 import javax.swing.SwingConstants;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 
 import battle.CharacterStats;
 import boost.PowerBtnHandler;
@@ -101,7 +106,7 @@ public class CharacterSelect extends JFrame implements ListSelectionListener {
 
         // Character select picList
         charactersJList.setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
-        charactersJList.setSelectedIndex(0);
+        // charactersJList.setSelectedIndex(0);
         charactersJList.addListSelectionListener(this);
 
         // List of selectable characters
@@ -118,22 +123,22 @@ public class CharacterSelect extends JFrame implements ListSelectionListener {
         pane.add(displayPicJL);
 
         // display the 4 character stats
-        speedLabel = new JLabel("Speed: " + charStats.get(charactersJList.getSelectedValue()).getSpeed());
+        speedLabel = new JLabel("Speed: ");
         speedLabel.setSize(250, 30);
         speedLabel.setLocation(20, 350);
         pane.add(speedLabel);
 
-        strengthLabel = new JLabel("Strength: " + charStats.get(charactersJList.getSelectedValue()).getStrength());
+        strengthLabel = new JLabel("Strength: ");
         strengthLabel.setSize(250, 30);
         strengthLabel.setLocation(20, 380);
         pane.add(strengthLabel);
 
-        defenseLabel = new JLabel("Defense: " + charStats.get(charactersJList.getSelectedValue()).getDefense());
+        defenseLabel = new JLabel("Defense: ");
         defenseLabel.setSize(250, 30);
         defenseLabel.setLocation(220, 350);
         pane.add(defenseLabel);
 
-        critLabel = new JLabel("Critical: " + charStats.get(charactersJList.getSelectedValue()).getCritical());
+        critLabel = new JLabel("Critical: ");
         critLabel.setSize(250, 30);
         critLabel.setLocation(220, 380);
         pane.add(critLabel);
@@ -167,61 +172,47 @@ public class CharacterSelect extends JFrame implements ListSelectionListener {
         startBattleBtn.setLocation(120, 530);
         pane.add(startBattleBtn);
 
-        // add handler to start battle
-        // String selectedCharacter = (String) charactersJList.getSelectedValue();
-        // if (selectedCharacter != null) {
-        // startBattleBtn.addActionListener(new java.awt.event.ActionListener() {
-        // public void actionPerformed(java.awt.event.ActionEvent e) {
-        // System.out.println("Opening Battle window for: " + selectedCharacter);
-        // // Create and open the Battle window - need to pass labels with text from
-        // // current boost state
-        // Battle battleWindow = new Battle(speedLabel, critLabel, strengthLabel,
-        // defenseLabel,
-        // selectedCharacter);
-        // // The actual attack handler will be set when Battle.setAttackHandler() is
-        // // called
-        // }
-        // });
-        // }
+        boostEventListeners(pane);
 
         repaint();// draw initial image
     }
 
-    // private ActionListener startBattleActionListener() {
+    private void boostEventListeners(Container pane) {
+        boostBtnHover(powerBtn);
+        boostBtnHover(speedBtn);
+        boostBtnHover(balanceBtn);
+    }
 
-    // }
+    private void boostBtnHover(JButton button) {
+        button.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) {
+
+                if (button == powerBtn) {
+                    powerBtnHandler.actionPerformed(null);
+                } else if (button == speedBtn) {
+                    speedBtnHandler.actionPerformed(null);
+                } else if (button == balanceBtn) {
+                    balanceBtnHandler.actionPerformed(null);
+                } else {
+                    System.out.println("no button selected");
+                }
+
+            }
+        });
+    }
 
     private void updateBoostHandlers() {
         // Get the selected character
         String selectedCharacter = (String) charactersJList.getSelectedValue();
         CharacterStats currentStats = charStats.get(selectedCharacter);
 
-        // Remove any existing ActionListener to prevent stacking multiple handlers
-        if (powerBtnHandler != null) {
-            powerBtn.removeActionListener(powerBtnHandler);
-        }
         powerBtnHandler = new PowerBtnHandler(speedLabel, critLabel, strengthLabel, defenseLabel, currentStats);
 
-        powerBtn.addActionListener(powerBtnHandler);
-
         // Balance btn
-        if (balanceBtnHandler != null) {
-            balanceBtn.removeActionListener(balanceBtnHandler);
-        }
-
         balanceBtnHandler = new BalanceBtnHandler(speedLabel, critLabel, strengthLabel, defenseLabel, currentStats);
 
-        balanceBtn.addActionListener(balanceBtnHandler);
-
         // speed btn
-
-        if (speedBtnHandler != null) {
-            speedBtn.removeActionListener(speedBtnHandler);
-        }
-
         speedBtnHandler = new SpeedBtnHandler(speedLabel, critLabel, strengthLabel, defenseLabel, currentStats);
-
-        speedBtn.addActionListener(speedBtnHandler);
 
     }
 

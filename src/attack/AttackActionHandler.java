@@ -1,4 +1,5 @@
 package attack;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.function.Consumer;
@@ -41,20 +42,25 @@ public class AttackActionHandler implements ActionListener {
     }
 
     private void executeArcherAttack() {
-        // Instantiate or call ArcherAttack methods
-        ArcherAttack prepare = new ArcherAttack();
-        // deal 5 base damage
-        // deal extra 15 damage from ArcherAttack extraDamage implementation
-        prepare.attack();
+        int baseDamage = 15;
+        double damageAmount = (baseDamage * processor.getPlayerStrength()) + baseDamage; // Effectively final usage
+
+        // no intermediary class, using the attackInterface + lambda
+        AttackInterface prepare = () -> new PlayerAction((int) damageAmount, "attack",
+                "Archers attacks using bow for " + (int) damageAmount + "hp." + "Total of " + ((int) damageAmount + 5));
 
         this.processor.applyAction(prepare.attack());
         this.resultCallback.accept(prepare.attack());
     }
 
     private void executeKnightAttack() {
-        KnightAttack prepare = new KnightAttack();
-        // deal 5 base damage
-        // deal extra 10 damage from KnightAttack extraDamage implementation
+        int baseDamage = 10;
+        double damageAmount = (baseDamage * processor.getPlayerStrength()) + baseDamage; // Effectively final usage
+
+        // no intermediary class, using the attackInterface + lambda
+        AttackInterface prepare = () -> new PlayerAction((int) damageAmount, "attack",
+                "Knight attacks close range for " + (int) damageAmount + "hp." + "Total of "
+                        + ((int) damageAmount + 5));
 
         // Static method reference
         this.processor.applyAction(prepare.attack());
@@ -65,10 +71,13 @@ public class AttackActionHandler implements ActionListener {
     // Lambda usage
 
     private void executeWizardAttack() {
-        int damageAmount = 5; // Effectively final usage
+        int baseDamage = 5;
+        double damageAmount = (baseDamage * processor.getPlayerStrength()) + baseDamage; // Effectively final usage
 
         // no intermediary class, using the attackInterface + lambda
-        AttackInterface prepare = () -> new PlayerAction(damageAmount, "attack", "Wizard attacks using magic for 5hp.");
+        AttackInterface prepare = () -> new PlayerAction((int) damageAmount, "attack",
+                "Wizard attacks using magic for " + (int) damageAmount + "hp." + "Total of "
+                        + ((int) damageAmount + 5));
         // heal for 5 hp
 
         this.processor.applyAction(prepare.attack());

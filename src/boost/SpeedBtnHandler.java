@@ -1,4 +1,5 @@
 package boost;
+
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -7,7 +8,7 @@ import javax.swing.JLabel;
 
 import battle.CharacterStats;
 
-public class SpeedBtnHandler implements ActionListener {
+public class SpeedBtnHandler {
     JLabel speedLabel, critLabel, strengthLabel, defenseLabel;
     CharacterStats charStats;
 
