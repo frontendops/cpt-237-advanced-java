@@ -5,6 +5,7 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.SwingUtilities;
 
 import attack.AttackActionHandler;
 import attack.AttackStatsMenuHandler;
@@ -20,6 +21,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 public class Battle extends JFrame implements KeyListener {
@@ -36,6 +40,8 @@ public class Battle extends JFrame implements KeyListener {
     private DefendActionHandler defendActionHandler;
 
     private JLabel displayPicJL, enemyPicJl, hpLabel;
+
+    private ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     private ImageIcon[] characterImages = {
             new ImageIcon("static/archer-battle.png"),
@@ -186,34 +192,40 @@ public class Battle extends JFrame implements KeyListener {
     }
 
     private void enemyTurn(BattleProcessor processor) {
-        try {
-            // putting main thread to sleep
-            System.out.println("putting main thread to sleep");
-            Thread.sleep(3000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+        if (processor.getEnemyTurnState().get()) {
+            // if enemy turn is in progress, then don't start this turn again
+            return;
         }
+        processor.setEnemyTurnInProgress();
+        attackBtn.setEnabled(false);
+        healBtn.setEnabled(false);
 
-        // create thread to run enemy turn
+        // start a scheduled service to run the enemy's turn
+        scheduler.schedule(() -> {
+            try {
+                EnemyTurn et = new EnemyTurn();
 
-        Thread enemyThread = new Thread(() -> {
-            System.out.println("Starting enemy turn thread");
+                Consumer<PlayerAction> onEnemyTurnComplete = action -> {
+                    try {
 
-            EnemyTurn et = new EnemyTurn();
+                        BattleResultsDialog dialog = new BattleResultsDialog(this, action, processor);
+                        dialog.setVisible(true);
+                        setHpValues();
+                        repaint();
+                    } finally {
+                        processor.setEnemyTurnCompleted();
+                        attackBtn.setEnabled(true);
+                        healBtn.setEnabled(true);
+                    }
+                };
 
-            Consumer<PlayerAction> onEnemyTurnComplete = action -> {
-                BattleResultsDialog enemyDialog = new BattleResultsDialog(this, action, processor);
-                enemyDialog.setVisible(true);
+                et.startEnemyTurn(processor, onEnemyTurnComplete);
+            } catch (RuntimeException e) {
+                processor.setEnemyTurnCompleted();
+                throw e;
+            }
+        }, 3000, TimeUnit.MILLISECONDS);
 
-                // recalculate player and enemy hp
-                setHpValues();
-                repaint();
-            };
-
-            et.startEnemyTurn(processor, onEnemyTurnComplete);
-        });
-
-        enemyThread.start();
     }
 
     private void setInfoMenu() {
